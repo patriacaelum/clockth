@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -133,9 +134,11 @@ fun AlarmEditorScreen(
             }
             if (state.isNew) {
                 Spacer(Modifier.height(4.dp))
-                Row(
+                val oneTimeLabel = stringResource(R.string.one_time)
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val shortcuts = listOf(
                         30 to R.string.time_in_30_min,
@@ -146,9 +149,12 @@ fun AlarmEditorScreen(
                         AssistChip(
                             onClick = { viewModel.setTimeFromNow(minutes) },
                             label = { Text(stringResource(labelRes)) },
-                            modifier = Modifier.weight(1f),
                         )
                     }
+                    AssistChip(
+                        onClick = { viewModel.setOneTime(oneTimeLabel) },
+                        label = { Text(oneTimeLabel) },
+                    )
                 }
             }
 

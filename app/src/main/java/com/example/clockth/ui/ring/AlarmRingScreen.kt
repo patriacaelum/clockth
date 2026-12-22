@@ -82,7 +82,8 @@ fun AlarmRingScreen(
             style = MaterialTheme.typography.titleLarge,
         )
         Spacer(Modifier.height(24.dp))
-        if (alarm.mathChallengeEnabled) {
+        val requiresMath = alarm.mathChallengeEnabled && kind != FireKind.WAKE_CHECK
+        if (requiresMath) {
             Text(
                 text = if (wrong) {
                     stringResource(R.string.wrong_answer)

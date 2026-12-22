@@ -4,6 +4,7 @@
     <color name="clockth_surface">#FF12182A</color>
     <color name="clockth_amber">#FFE8B86D</color>
     <color name="clockth_cream">#FFF4EFE4</color>
+    <color name="ic_launcher_background">#FFF4EFE4</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
 </resources>

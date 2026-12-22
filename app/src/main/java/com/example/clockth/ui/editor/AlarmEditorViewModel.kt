@@ -82,6 +82,10 @@ class AlarmEditorViewModel(
         update { it.copy(hour = time.hour, minute = time.minute) }
     }
 
+    fun setOneTime(label: String) {
+        update { it.asOneTime(label) }
+    }
+
     fun save() {
         viewModelScope.launch {
             val s = _state.value
@@ -129,6 +133,9 @@ class AlarmEditorViewModel(
 }
 
 internal data class ClockTime(val hour: Int, val minute: Int)
+
+internal fun EditorState.asOneTime(label: String): EditorState =
+    copy(repeatDays = DaysOfWeek.NONE, label = label)
 
 internal fun clockTimeAfter(nowMillis: Long, offsetMinutes: Int): ClockTime {
     val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }

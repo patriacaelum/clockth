@@ -59,6 +59,24 @@ class AlarmEditorDefaultsTest {
     }
 
     @Test
+    fun oneTimeClearsRepeatAndSetsLabel() {
+        val state = EditorState(
+            hour = 14,
+            minute = 30,
+            label = "Gym",
+            repeatDays = DaysOfWeek.WEEKDAYS,
+            snoozeMinutes = 9,
+            loaded = true,
+        ).asOneTime("One time")
+        assertEquals(14, state.hour)
+        assertEquals(30, state.minute)
+        assertEquals("One time", state.label)
+        assertEquals(DaysOfWeek.NONE, state.repeatDays)
+        assertEquals(9, state.snoozeMinutes)
+        assertTrue(state.loaded)
+    }
+
+    @Test
     fun clockTimeAfterAddsMinutes() {
         val now = millis(2026, Calendar.MARCH, 10, 14, 20)
         assertEquals(ClockTime(14, 50), clockTimeAfter(now, 30))
