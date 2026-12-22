@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+val releaseStorePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD")
+val releaseKeyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS")
+val releaseKeyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD")
+
 android {
     namespace = "com.example.clockth"
     compileSdk {
@@ -19,10 +23,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("release.keystore")
+            storePassword = releaseStorePassword.orElse("").get()
+            keyAlias = releaseKeyAlias.orElse("").get()
+            keyPassword = releaseKeyPassword.orElse("").get()
+        }
+    }
+
     buildTypes {
         release {
             optimization {
                 enable = false
+            }
+            if (
+                releaseStorePassword.isPresent &&
+                releaseKeyAlias.isPresent &&
+                releaseKeyPassword.isPresent
+            ) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
