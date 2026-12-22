@@ -1,6 +1,7 @@
 package com.example.clockth.data
 
 import android.content.Context
+import com.example.clockth.domain.MathDifficulty
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -105,6 +106,7 @@ class AlarmStore(context: Context) : AlarmStorePort {
             .put("wakeCheckMinutes", alarm.wakeCheckMinutes)
             .put("vibrate", alarm.vibrate)
             .put("mathChallengeEnabled", alarm.mathChallengeEnabled)
+            .put("mathDifficulty", alarm.mathDifficulty.name)
             .put("soundUri", alarm.soundUri ?: JSONObject.NULL)
             .put("fadeInSeconds", alarm.fadeInSeconds)
             .put("pendingKind", alarm.pendingKind.name)
@@ -131,6 +133,9 @@ class AlarmStore(context: Context) : AlarmStorePort {
             wakeCheckMinutes = json.optInt("wakeCheckMinutes", 8),
             vibrate = json.optBoolean("vibrate", true),
             mathChallengeEnabled = json.optBoolean("mathChallengeEnabled", true),
+            mathDifficulty = runCatching {
+                MathDifficulty.valueOf(json.optString("mathDifficulty", MathDifficulty.MEDIUM.name))
+            }.getOrDefault(MathDifficulty.MEDIUM),
             soundUri = json.optionalString("soundUri"),
             fadeInSeconds = json.optInt("fadeInSeconds", 0).coerceIn(0, 120),
             pendingKind = runCatching {

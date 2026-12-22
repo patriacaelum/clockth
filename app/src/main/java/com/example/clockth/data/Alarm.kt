@@ -1,5 +1,6 @@
 package com.example.clockth.data
 
+import com.example.clockth.domain.MathDifficulty
 import com.example.clockth.domain.UpcomingWindow
 
 data class Alarm(
@@ -14,6 +15,7 @@ data class Alarm(
     val wakeCheckMinutes: Int = 8,
     val vibrate: Boolean = true,
     val mathChallengeEnabled: Boolean = true,
+    val mathDifficulty: MathDifficulty = MathDifficulty.MEDIUM,
     val soundUri: String? = null,
     val fadeInSeconds: Int = 0,
     val pendingKind: FireKind = FireKind.NONE,

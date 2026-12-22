@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,11 +21,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.clockth.ClockthApp
 import com.example.clockth.alarm.AlarmIntents
 import com.example.clockth.alarm.AlarmRingingService
-import com.example.clockth.data.Alarm
 import com.example.clockth.data.FireKind
 import com.example.clockth.ui.theme.ClockthTheme
 
 class AlarmRingActivity : ComponentActivity() {
+    private val requestedAlarmId = mutableLongStateOf(-1L)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         turnScreenOn()
@@ -35,13 +37,8 @@ class AlarmRingActivity : ComponentActivity() {
             },
         )
 
-        val alarmId = intent.getLongExtra(AlarmIntents.EXTRA_ALARM_ID, -1L)
-        val kind = runCatching {
-            FireKind.valueOf(
-                intent.getStringExtra(AlarmIntents.EXTRA_KIND) ?: FireKind.ALARM.name,
-            )
-        }.getOrDefault(FireKind.ALARM)
-        if (alarmId < 0L) {
+        requestedAlarmId.longValue = alarmId(intent)
+        if (requestedAlarmId.longValue < 0L) {
             finish()
             return
         }
@@ -50,32 +47,37 @@ class AlarmRingActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ClockthTheme(forceDark = true) {
-                val session by AlarmRingingService.ringing.collectAsStateWithLifecycle()
-                var loaded by remember { mutableStateOf<Alarm?>(null) }
-                LaunchedEffect(alarmId) {
-                    loaded = repo.get(alarmId)
-                }
+                val requestedId by requestedAlarmId
+                val sessions by AlarmRingingService.ringing.collectAsStateWithLifecycle()
+                var sawSession by remember { mutableStateOf(false) }
+                val shown = sessions.firstOrNull { it.alarm.id == requestedId } ?: sessions.lastOrNull()
                 val ringViewModel: AlarmRingViewModel = viewModel(
                     factory = AlarmRingViewModel.factory(repo),
                 )
-                val finished by ringViewModel.finished.collectAsStateWithLifecycle()
-                LaunchedEffect(finished) {
-                    if (finished) {
-                        AlarmRingingService.stop(this@AlarmRingActivity)
-                        finish()
-                    }
+                LaunchedEffect(sessions) {
+                    if (sessions.isNotEmpty()) sawSession = true
+                    if (sawSession && sessions.isEmpty()) finish()
                 }
-                val alarm = session?.alarm ?: loaded
-                val fireKind = session?.kind ?: kind
-                if (alarm != null) {
+                LaunchedEffect(shown?.alarm?.id, shown?.alarm?.mathDifficulty) {
+                    val current = shown ?: return@LaunchedEffect
+                    ringViewModel.prepareForNext(current.alarm.mathDifficulty)
+                }
+                if (shown != null) {
                     AlarmRingScreen(
-                        alarm = alarm,
-                        kind = fireKind,
+                        alarm = shown.alarm,
+                        kind = shown.kind,
                         viewModel = ringViewModel,
                     )
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val id = alarmId(intent)
+        if (id >= 0L) requestedAlarmId.longValue = id
     }
 
     private fun turnScreenOn() {
@@ -98,6 +100,10 @@ class AlarmRingActivity : ComponentActivity() {
     }
 
     companion object {
+        private fun alarmId(intent: Intent): Long {
+            return intent.getLongExtra(AlarmIntents.EXTRA_ALARM_ID, -1L)
+        }
+
         fun intent(context: Context, alarmId: Long, kind: FireKind): Intent {
             return Intent(context, AlarmRingActivity::class.java).apply {
                 putExtra(AlarmIntents.EXTRA_ALARM_ID, alarmId)

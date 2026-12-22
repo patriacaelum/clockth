@@ -47,7 +47,10 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon \
+            -Pclockth.versionCode="${{ github.run_number }}" \
+            -Pclockth.versionName="${{ github.event.release.tag_name }}"
 
       - name: Attach APK to release
         env:

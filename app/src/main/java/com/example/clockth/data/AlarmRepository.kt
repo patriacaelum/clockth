@@ -1,5 +1,6 @@
 package com.example.clockth.data
 
+import com.example.clockth.domain.MissedAlarm
 import com.example.clockth.domain.NextAlarmCalculator
 import kotlinx.coroutines.flow.StateFlow
 
@@ -215,6 +216,28 @@ class AlarmRepository(
                     if (next != alarm.nextOccurrenceEpochMillis) {
                         store.upsert(alarm.copy(nextOccurrenceEpochMillis = next))
                     }
+                    scheduler.schedule(alarm.id, next, FireKind.ALARM)
+                }
+            } else if (
+                pending != null &&
+                kind != FireKind.NONE &&
+                MissedAlarm.shouldRingNow(pending, now)
+            ) {
+                scheduler.cancelAll(alarm.id)
+                val next = if (kind == FireKind.WAKE_CHECK && !alarm.isOneTime) {
+                    alarm.nextOccurrenceEpochMillis?.takeIf { it > now }
+                        ?: nextOccurrence(alarm, now)
+                } else {
+                    alarm.nextOccurrenceEpochMillis
+                }
+                store.upsert(
+                    alarm.copy(
+                        pendingAtEpochMillis = now,
+                        nextOccurrenceEpochMillis = next,
+                    ),
+                )
+                scheduler.schedule(alarm.id, now, kind)
+                if (kind == FireKind.WAKE_CHECK && !alarm.isOneTime && next != null) {
                     scheduler.schedule(alarm.id, next, FireKind.ALARM)
                 }
             } else {

@@ -21,6 +21,9 @@
     <string name="wake_check_helper">After you stop the alarm, Clockth rings again so you cannot fall back asleep.</string>
     <string name="math_challenge">Math question</string>
     <string name="math_challenge_helper">Solve a short arithmetic question to stop the alarm.</string>
+    <string name="math_difficulty_easy">Easy</string>
+    <string name="math_difficulty_medium">Medium</string>
+    <string name="math_difficulty_hard">Hard</string>
     <string name="vibrate">Vibrate</string>
     <string name="empty_alarms_title">No alarms yet</string>
     <string name="empty_alarms_body">Add a one-time or repeating alarm. You can require a math question to stop it.</string>
@@ -39,6 +42,9 @@
     <string name="permission_notifications">Clockth needs notifications so alarms can break through the lock screen.</string>
     <string name="permission_exact">Allow exact alarms so Clockth can ring on time.</string>
     <string name="permission_fullscreen">Allow full-screen alarms so Clockth can wake the phone when it is locked.</string>
+    <string name="permission_battery">Let Clockth ignore battery limits so the phone does not delay alarms.</string>
+    <string name="permission_dnd">Allow alarms to override Do Not Disturb. Bedtime mode can hide the alarm until you turn this on.</string>
+    <string name="permission_alarm_volume">Alarm volume is silent, so this alarm will not make a sound.</string>
     <string name="grant">Grant</string>
     <string name="once_badge">Once</string>
     <string name="pending_snooze">Snoozed until %1$s</string>

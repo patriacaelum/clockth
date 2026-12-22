@@ -13,7 +13,8 @@ import com.example.clockth.domain.AlarmTimeFormatter
 
 object AlarmNotifications {
     const val CHANNEL_ID = "clockth_alarms"
-    const val RINGING_ID = 1001
+
+    fun notificationId(alarmId: Long): Int = 1_100 + (alarmId % 100_000L).toInt()
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

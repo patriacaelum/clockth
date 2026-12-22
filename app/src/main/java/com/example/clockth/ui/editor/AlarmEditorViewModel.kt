@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.clockth.data.Alarm
 import com.example.clockth.data.AlarmRepository
 import com.example.clockth.data.DaysOfWeek
+import com.example.clockth.domain.MathDifficulty
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -26,6 +27,7 @@ data class EditorState(
     val wakeCheckMinutes: Int = 8,
     val vibrate: Boolean = true,
     val mathChallengeEnabled: Boolean = true,
+    val mathDifficulty: MathDifficulty = MathDifficulty.MEDIUM,
     val soundUri: String? = null,
     val fadeInSeconds: Int = 0,
     val isNew: Boolean = true,
@@ -56,6 +58,7 @@ class AlarmEditorViewModel(
                     wakeCheckMinutes = existing.wakeCheckMinutes,
                     vibrate = existing.vibrate,
                     mathChallengeEnabled = existing.mathChallengeEnabled,
+                    mathDifficulty = existing.mathDifficulty,
                     soundUri = existing.soundUri,
                     fadeInSeconds = existing.fadeInSeconds,
                     isNew = false,
@@ -101,6 +104,7 @@ class AlarmEditorViewModel(
                 wakeCheckMinutes = s.wakeCheckMinutes.coerceIn(1, 30),
                 vibrate = s.vibrate,
                 mathChallengeEnabled = s.mathChallengeEnabled,
+                mathDifficulty = s.mathDifficulty,
                 soundUri = s.soundUri,
                 fadeInSeconds = s.fadeInSeconds.coerceIn(0, 120),
             )
@@ -164,6 +168,7 @@ internal fun defaultNewEditorState(
         wakeCheckMinutes = lastCreated.wakeCheckMinutes,
         vibrate = lastCreated.vibrate,
         mathChallengeEnabled = lastCreated.mathChallengeEnabled,
+        mathDifficulty = lastCreated.mathDifficulty,
         soundUri = lastCreated.soundUri,
         fadeInSeconds = lastCreated.fadeInSeconds,
         loaded = true,

@@ -2,6 +2,7 @@ package com.example.clockth.ui.editor
 
 import com.example.clockth.data.Alarm
 import com.example.clockth.data.DaysOfWeek
+import com.example.clockth.domain.MathDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,6 +22,7 @@ class AlarmEditorDefaultsTest {
             wakeCheckMinutes = 12,
             vibrate = false,
             mathChallengeEnabled = false,
+            mathDifficulty = MathDifficulty.HARD,
             soundUri = "content://tone",
             fadeInSeconds = 40,
         )
@@ -34,6 +36,7 @@ class AlarmEditorDefaultsTest {
         assertEquals(12, state.wakeCheckMinutes)
         assertEquals(false, state.vibrate)
         assertEquals(false, state.mathChallengeEnabled)
+        assertEquals(MathDifficulty.HARD, state.mathDifficulty)
         assertEquals("content://tone", state.soundUri)
         assertEquals(40, state.fadeInSeconds)
         assertTrue(state.isNew)
@@ -52,6 +55,7 @@ class AlarmEditorDefaultsTest {
         assertEquals(8, state.wakeCheckMinutes)
         assertEquals(true, state.vibrate)
         assertEquals(true, state.mathChallengeEnabled)
+        assertEquals(MathDifficulty.MEDIUM, state.mathDifficulty)
         assertEquals(null, state.soundUri)
         assertEquals(0, state.fadeInSeconds)
         assertTrue(state.isNew)

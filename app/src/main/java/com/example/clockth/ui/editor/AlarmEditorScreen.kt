@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.clockth.R
+import com.example.clockth.domain.MathDifficulty
 import com.example.clockth.alarm.AlarmSounds
 import com.example.clockth.data.DaysOfWeek
 import com.example.clockth.domain.AlarmTimeFormatter
@@ -226,6 +227,21 @@ fun AlarmEditorScreen(
                     checked = state.mathChallengeEnabled,
                     onCheckedChange = null,
                 )
+            }
+            if (state.mathChallengeEnabled) {
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    MathDifficulty.entries.forEach { level ->
+                        FilterChip(
+                            selected = state.mathDifficulty == level,
+                            onClick = { viewModel.update { it.copy(mathDifficulty = level) } },
+                            label = { Text(stringResource(level.labelRes())) },
+                        )
+                    }
+                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -421,6 +437,12 @@ fun AlarmEditorScreen(
             text = { TimePicker(state = pickerState) },
         )
     }
+}
+
+private fun MathDifficulty.labelRes(): Int = when (this) {
+    MathDifficulty.EASY -> R.string.math_difficulty_easy
+    MathDifficulty.MEDIUM -> R.string.math_difficulty_medium
+    MathDifficulty.HARD -> R.string.math_difficulty_hard
 }
 
 private fun ringtonePickerIntent(currentUri: String?, title: String): Intent {

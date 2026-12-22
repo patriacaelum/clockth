@@ -6,6 +6,8 @@ plugins {
 val releaseStorePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD")
 val releaseKeyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS")
 val releaseKeyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD")
+val clockthVersionCode = providers.gradleProperty("clockth.versionCode").orElse("1")
+val clockthVersionName = providers.gradleProperty("clockth.versionName").orElse("1.0")
 
 android {
     namespace = "com.example.clockth"
@@ -17,8 +19,8 @@ android {
         applicationId = "com.example.clockth"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = clockthVersionCode.get().toInt()
+        versionName = clockthVersionName.get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

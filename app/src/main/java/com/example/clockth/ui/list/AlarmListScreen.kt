@@ -3,8 +3,10 @@ package com.example.clockth.ui.list
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.clockth.R
+import com.example.clockth.alarm.AlarmNotifications
 import com.example.clockth.alarm.AlarmScheduler
 import com.example.clockth.data.Alarm
 import com.example.clockth.data.DaysOfWeek
@@ -316,12 +319,24 @@ private fun PermissionBanners() {
     var fullScreenGranted by remember {
         mutableStateOf(canUseFullScreen(context))
     }
+    var batteryGranted by remember {
+        mutableStateOf(ignoresBatteryOptimizations(context))
+    }
+    var dndGranted by remember {
+        mutableStateOf(canBypassDnd(context))
+    }
+    var alarmAudible by remember {
+        mutableStateOf(!isAlarmVolumeSilent(context))
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             notifyGranted = hasNotificationPermission(context)
             exactGranted = AlarmScheduler(context).canScheduleExactAlarms()
             fullScreenGranted = canUseFullScreen(context)
+            batteryGranted = ignoresBatteryOptimizations(context)
+            dndGranted = canBypassDnd(context)
+            alarmAudible = !isAlarmVolumeSilent(context)
         }
     }
 
@@ -367,6 +382,40 @@ private fun PermissionBanners() {
             },
         )
     }
+    if (!batteryGranted) {
+        PermissionCard(
+            message = stringResource(R.string.permission_battery),
+            onGrant = {
+                requestIgnoreBatteryOptimizations(context)
+                batteryGranted = ignoresBatteryOptimizations(context)
+            },
+        )
+    }
+    if (!dndGranted) {
+        PermissionCard(
+            message = stringResource(R.string.permission_dnd),
+            onGrant = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startActivity(
+                        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            putExtra(Settings.EXTRA_CHANNEL_ID, AlarmNotifications.CHANNEL_ID)
+                        },
+                    )
+                }
+                dndGranted = canBypassDnd(context)
+            },
+        )
+    }
+    if (!alarmAudible) {
+        PermissionCard(
+            message = stringResource(R.string.permission_alarm_volume),
+            onGrant = {
+                context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))
+                alarmAudible = !isAlarmVolumeSilent(context)
+            },
+        )
+    }
 }
 
 @Composable
@@ -394,6 +443,36 @@ private fun hasNotificationPermission(context: android.content.Context): Boolean
         context,
         Manifest.permission.POST_NOTIFICATIONS,
     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+}
+
+private fun ignoresBatteryOptimizations(context: android.content.Context): Boolean {
+    val power = context.getSystemService(PowerManager::class.java) ?: return true
+    return power.isIgnoringBatteryOptimizations(context.packageName)
+}
+
+private fun requestIgnoreBatteryOptimizations(context: android.content.Context) {
+    val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+        data = Uri.parse("package:${context.packageName}")
+    }
+    val opened = runCatching { context.startActivity(request) }.isSuccess
+    if (!opened) {
+        runCatching {
+            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+}
+
+private fun canBypassDnd(context: android.content.Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+    AlarmNotifications.ensureChannel(context)
+    val channel = context.getSystemService(NotificationManager::class.java)
+        .getNotificationChannel(AlarmNotifications.CHANNEL_ID)
+    return channel?.canBypassDnd() == true
+}
+
+private fun isAlarmVolumeSilent(context: android.content.Context): Boolean {
+    val audio = context.getSystemService(AudioManager::class.java) ?: return false
+    return audio.getStreamVolume(AudioManager.STREAM_ALARM) == 0
 }
 
 private fun canUseFullScreen(context: android.content.Context): Boolean {

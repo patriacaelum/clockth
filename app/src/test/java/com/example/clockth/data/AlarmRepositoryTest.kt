@@ -263,6 +263,50 @@ class AlarmRepositoryTest {
     }
 
     @Test
+    fun rescheduleRingsWhenMissedWithinGrace() = runTest {
+        val firedAt = millis(2026, java.util.Calendar.SEPTEMBER, 30, 7, 0)
+        val now = firedAt + 10 * 60_000L
+        val store = InMemoryAlarmStore()
+        val scheduler = RecordingScheduler()
+        val repo = AlarmRepository(store, scheduler) { now }
+        val saved = repo.save(Alarm(hour = 7, minute = 0, repeatDays = DaysOfWeek.WEEKDAYS))
+        store.upsert(
+            saved.copy(
+                pendingKind = FireKind.ALARM,
+                pendingAtEpochMillis = firedAt,
+                nextOccurrenceEpochMillis = firedAt,
+            ),
+        )
+        scheduler.scheduled.clear()
+        repo.rescheduleAll()
+        val updated = repo.get(saved.id)!!
+        assertEquals(FireKind.ALARM, updated.pendingKind)
+        assertEquals(now, updated.pendingAtEpochMillis)
+        assertTrue(scheduler.scheduled.any { it.id == saved.id && it.at == now && it.kind == FireKind.ALARM })
+    }
+
+    @Test
+    fun rescheduleSkipsWhenMissedBeyondGrace() = runTest {
+        val firedAt = millis(2026, java.util.Calendar.SEPTEMBER, 30, 7, 0)
+        val now = firedAt + 60 * 60_000L
+        val store = InMemoryAlarmStore()
+        val scheduler = RecordingScheduler()
+        val repo = AlarmRepository(store, scheduler) { now }
+        val saved = repo.save(Alarm(hour = 7, minute = 0, repeatDays = DaysOfWeek.WEEKDAYS))
+        store.upsert(
+            saved.copy(
+                pendingKind = FireKind.ALARM,
+                pendingAtEpochMillis = firedAt,
+                nextOccurrenceEpochMillis = firedAt,
+            ),
+        )
+        repo.rescheduleAll()
+        val updated = repo.get(saved.id)!!
+        assertEquals(FireKind.ALARM, updated.pendingKind)
+        assertEquals(millis(2026, java.util.Calendar.OCTOBER, 1, 7, 0), updated.pendingAtEpochMillis)
+    }
+
+    @Test
     fun disableCancelsSchedules() = runTest {
         val store = InMemoryAlarmStore()
         val scheduler = RecordingScheduler()
